@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Preview six-axis choreography for the Jetson Nano myCobot 280.">
+  <title>myCobot 280</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="robot-identity">
+        <svg class="robot-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.75 21 7.5v9l-9 4.75L3 16.5v-9L12 2.75Z"/><path d="m3 7.5 9 4.75 9-4.75m-9 4.75v9M7.5 5.1l9 4.8v4.4"/></svg>
+        <span>myCobot 280 <span class="hardware-version">/ Jetson Nano</span></span>
+      </div>
+      <span class="mode" id="mode">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12h5l3-6 4 12 3-6h7"/></svg>
+        <span id="mode-text">Simulation</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="shell workspace">
+    <section class="score-panel" aria-label="Choreography">
+      <div class="clock">
+        <span id="elapsed" aria-label="Elapsed score time">00:00.0</span>
+        <span class="clock-duration">of <span id="duration">00:44.0</span></span>
+        <p id="score-detail">4 movements</p>
+      </div>
+      <div class="score-movement">
+        <h2 id="movement-heading">Movement</h2>
+        <div class="movements" id="movements" role="group" aria-label="Jump to a movement"></div>
+      </div>
+    </section>
+
+    <section class="viewport" aria-labelledby="stage-title">
+      <div class="panel-heading viewport-heading">
+        <div>
+          <h1 id="stage-title">Digital twin</h1>
+          <span class="viewport-tag" id="viewport-label">Loading CAD</span>
+        </div>
+        <div class="view-options" id="view-options" role="group" aria-label="CAD display">
+          <button type="button" id="solid-view" aria-pressed="true" disabled>Solid</button>
+          <button type="button" id="edge-view" aria-pressed="false" disabled>Wireframe</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <img class="stage-poster" src="/cad-poster.webp" alt="Elephant Robotics myCobot 280 CAD assembly in its opening pose" width="804" height="486">
+        <canvas id="arm" role="img" aria-label="Articulated CAD model of the myCobot 280. Joint angles are listed beside the viewport." hidden></canvas>
+        <span class="axis-label" id="focus-label" hidden></span>
+        <div class="stage-bottom" id="camera-controls" hidden>
+          <span class="camera-hint">Drag to orbit <span>/</span> Scroll to zoom</span>
+          <div class="camera-buttons" role="group" aria-label="Camera controls">
+            <button type="button" id="orbit-left" class="icon-button" aria-label="Orbit camera left" title="Orbit left"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+            <button type="button" id="orbit-right" class="icon-button" aria-label="Orbit camera right" title="Orbit right"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+            <button type="button" id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button type="button" id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+            <button type="button" id="reset-view" class="icon-button" aria-label="Reset camera" title="Reset camera" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 12V6m0 6h6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="viewport-footer">
+        <span id="pose-source">Planned pose</span>
+        <span>280 mm nominal reach</span>
+      </div>
+    </section>
+
+    <aside class="joint-panel" aria-labelledby="joint-title">
+      <div class="panel-heading">
+        <div><h2 id="joint-title">Joint angles</h2><span class="viewport-tag">Degrees</span></div>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+      </div>
+      <ol class="joints" id="joints">
+        <li>Joint data loads with the score.</li>
+      </ol>
+      <div class="joint-footer" id="joint-legend">Select a joint to highlight its moving link.</div>
+    </aside>
+
+    <section class="transport" aria-label="Playback">
+      <div class="play-controls">
+        <button type="button" class="play-button" id="play" disabled>
+          <svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7Z"/></svg>
+          <svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+          <span id="play-text">Play dance</span>
+        </button>
+        <button type="button" id="restart" class="icon-button" aria-label="Return to start" title="Return to start" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5v14m14-13-9 6 9 6V6Z"/></svg></button>
+        <button type="button" id="loop" class="icon-button" aria-label="Loop playback" title="Loop playback" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m17 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4m4 12-4-4 4-4m-4 4h14a4 4 0 0 0 4-4"/></svg></button>
+      </div>
+      <div class="timeline">
+        <div class="timeline-rail" aria-hidden="true">
+          <div id="timeline-progress" class="timeline-progress"></div>
+          <div id="timeline-markers" class="timeline-markers"></div>
+        </div>
+        <input id="seek" class="seek" type="range" min="0" max="44" step="0.01" value="0" aria-label="Choreography time" disabled>
+      </div>
+      <label class="speed-label" for="speed"><span>Tempo</span><select id="speed" disabled><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
+      <p class="status" id="status" role="status">Loading choreography…</p>
+    </section>
+
+    <noscript><p class="status">Enable JavaScript to play the choreography and orbit the model.</p></noscript>
+    <footer class="page-footer">
+      <span>Elephant Robotics</span>
+      <a href="https://github.com/elephantrobotics/mycobot_ros/tree/8a2347b5db17d46b4955546fa862c61b61bcc035/mycobot_description/urdf/mycobot_280_jn">CAD source</a>
+    </footer>
+  </main>
+</body>
+</html>
